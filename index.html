@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Календарь</title>
+<meta name="claude:search" content="Личный календарь в стиле iPhone: месяц раскрывается и сворачивается в неделю свайпом. Пары по числителю и знаменателю, ночные смены 2/2, тренировки, сон, свои события с правкой и удалением. Светлая и тёмная тема.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--g:#f2f2f7;--tx:#000;--mu:#8e8e93;--ln:#e5e5ea;--rd:#ff3b30;--inv:#fff;--c1:#5e5ce6;--c2:#1aa5bd;--c3:#2fb457;--c4:#8e8e93;--c5:#ff2d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--g:#1c1c1e;--tx:#fff;--mu:#98989d;--ln:#38383a;--rd:#ff453a;--inv:#000;--c1:#7d7aff;--c2:#40c8e0;--c3:#30d158;--c4:#98989d;--c5:#ff6482;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--g:#1c1c1e;--tx:#fff;--mu:#98989d;--ln:#38383a;--rd:#ff453a;--inv:#000;--c1:#7d7aff;--c2:#40c8e0;--c3:#30d158;--c4:#98989d;--c5:#ff6482;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--rd);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;padding:10px 0 40px}
+header{display:flex;align-items:center;padding:0 16px;gap:14px}
+header h1{flex:1;margin:0;font-size:34px;letter-spacing:-.02em;font-weight:700;color:var(--rd)}
+header h1 span{color:var(--mu);font-weight:500;font-size:22px;margin-left:6px}
+.txt{color:var(--rd);font-size:17px}
+.plus{width:34px;height:34px;border-radius:50%;background:var(--rd);color:#fff;font-size:24px;line-height:32px}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);padding:14px 8px 4px;border-bottom:1px solid var(--ln)}
+.wd span{text-align:center;font-size:12px;color:var(--mu)}
+.wd span:nth-child(n+6){opacity:.7}
+#cal{padding:0 8px;touch-action:pan-y;overflow:hidden}
+.r{display:grid;grid-template-columns:repeat(7,1fr);max-height:62px;overflow:hidden;transition:max-height .3s ease,opacity .25s ease;border-bottom:1px solid var(--ln)}
+.r.h{max-height:0;opacity:0;border-color:transparent}
+.c{height:62px;display:flex;flex-direction:column;align-items:center;padding-top:6px}
+.n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:400}
+.c.o .n{color:var(--mu)}
+.c.t .n{color:var(--rd);font-weight:600}
+.c.s .n{background:var(--tx);color:var(--inv);font-weight:600}
+.c.s.t .n{background:var(--rd);color:#fff}
+.dots{display:flex;gap:3px;height:6px;margin-top:4px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--k)}
+.grab{display:block;margin:0 auto;padding:8px 40px 10px}
+.grab i{display:block;width:36px;height:5px;border-radius:3px;background:var(--ln)}
+.sec{background:var(--g);border-radius:22px 22px 0 0;padding:16px 16px 24px;min-height:50vh}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sh h2{margin:0;font-size:20px;font-weight:700}
+.sh span{color:var(--mu);font-size:15px}
+.now{color:var(--mu);font-size:14px;margin-bottom:12px}
+.ev{display:grid;grid-template-columns:50px 4px 1fr;gap:10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--ln);align-items:stretch}
+.ev:first-of-type{border-top:0}
+.tt{font-size:15px;font-weight:600}
+.tt small{display:block;color:var(--mu);font-weight:400;font-size:14px}
+.bar{border-radius:2px;background:var(--k)}
+.ev strong{display:block;font-weight:600}
+.ev span{display:block;color:var(--mu);font-size:15px}
+.ev em{font-style:normal;color:#ff9f0a;font-size:14px}
+.empty{color:var(--mu);text-align:center;padding:36px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.ov[hidden]{display:none}
+.sheet{background:var(--g);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 12px;text-align:center;font-size:17px}
+.grp{background:var(--bg);border-radius:12px;margin-bottom:12px}
+.grp label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid var(--ln)}
+.grp label:first-child{border-top:0}
+.grp input,.grp select{background:none;border:0;text-align:right;min-width:0;flex:1;color:var(--tx)}
+.grp input[type=text]{text-align:left}
+.acts{display:flex;justify-content:space-between;gap:8px}
+.acts button{flex:1;padding:12px;border-radius:12px;background:var(--bg);font-weight:600}
+.acts .ok{background:var(--rd);color:#fff}
+.acts .del{color:var(--rd)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Календарь">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff3b30">
+</head>
+<body>
+<div class="app">
+<header><h1 id="mon"></h1><button class="txt" id="tod">Сегодня</button><button class="plus" id="add" aria-label="Добавить событие">+</button></header>
+<div class="wd"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+<div id="cal"></div>
+<button class="grab" id="grab" aria-label="Свернуть или раскрыть месяц"><i></i></button>
+<div class="sec"><div class="sh"><h2 id="dt"></h2><span id="info"></span></div><div class="now" id="now"></div><div id="list"></div></div>
+</div>
+<div class="ov" id="ov" hidden><div class="sheet">
+<h3 id="sh-t">Новое событие</h3>
+<div class="grp"><label><input id="f-t" type="text" placeholder="Название"></label><label><input id="f-p" type="text" placeholder="Место"></label></div>
+<div class="grp"><label>Дата<input id="f-d" type="date"></label><label>Начало<input id="f-s" type="time"></label><label>Конец<input id="f-e" type="time"></label>
+<label>Тип<select id="f-k"><option value="own">Личное</option><option value="study">Учёба</option><option value="work">Работа</option><option value="gym">Тренировка</option><option value="sleep">Сон</option></select></label></div>
+<div class="acts"><button class="del" id="f-del">Удалить</button><button id="f-x">Отмена</button><button class="ok" id="f-ok">Готово</button></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const mk=(y,m,d)=>new Date(y,m,d,12);
+const add=(d,n)=>mk(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const p=k.split('-');return mk(+p[0],p[1]-1,+p[2])};
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const tm=s=>{const p=s.split(':');return +p[0]*60+ +p[1]};
+const hm=x=>pad(Math.floor(x/60))+':'+pad(x%60);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND={study:'--c1',work:'--c2',gym:'--c3',sleep:'--c4',own:'--c5'};
+const KN={study:'Учёба',work:'Работа',gym:'Тренировка',sleep:'Сон',own:'Личное'};
+const D0=mk(2026,11,7),END=mk(2026,11,31),WK=mk(2026,11,10);
+const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MT=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const DF=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+// [день недели, начало, конец, предмет, вид, место, неделя: c=числитель z=знаменатель]
+const R=[
+[0,'11:30','12:50','Стат. основы криптоанализа','практика','2/310','z'],
+[0,'13:00','14:20','Физкультура','','Стадион'],
+[0,'15:00','16:20','ООП','лекция','1/306','c'],
+[0,'15:00','16:20','Основы электроники / FPGA','лекция','2/316','z'],
+[0,'18:00','19:20','Электротехника','практика','2/328','c'],
+[1,'08:30','09:50','Безопасность сетей','лекция','КГТУ'],
+[1,'14:00','15:20','Безопасность сетей','практика','Академия наук'],
+[2,'15:00','16:20','Физкультура','','Стадион'],
+[3,'11:30','12:50','ООП','лабораторная','2/422','z'],
+[3,'13:00','14:20','ООП','лабораторная','2/229','z'],
+[4,'11:30','12:50','ООП','практика','1/422','c'],
+[4,'13:00','14:20','Стат. основы криптоанализа','лабораторная','2/403'],
+[4,'15:00','16:20','Стат. основы криптоанализа','лекция','1/306'],
+[5,'08:30','09:50','Мониторинг ИБ','','Анвар'],
+[5,'10:00','11:20','СУБД','','Талгат'],
+[5,'11:30','12:50','Мониторинг ИБ','','Анвар'],
+[5,'13:00','14:20','СУБД','','Талгат']];
+let S={hidden:[],custom:[]};
+try{const v=localStorage.getItem('cal-v1');if(v)S=JSON.parse(v)}catch(e){}
+const save=()=>{try{localStorage.setItem('cal-v1',JSON.stringify(S))}catch(e){}};
+const isWork=d=>((diff(d,WK)%4)+4)%4<2;
+function events(d){
+  const k=key(d),wd=(d.getDay()+6)%7,out=[];
+  if(d>=D0&&d<=END){
+    const par=Math.floor(diff(d,D0)/7)%2===0?'c':'z';
+    R.forEach((r,i)=>{if(r[0]===wd&&(!r[6]||r[6]===par)){
+      const e={id:'s'+i+'-'+k,kind:'study',s:tm(r[1]),e:tm(r[2]),title:r[3],place:r[5],sub:r[4]};
+      const w=[];
+      if(isWork(add(d,-1))&&e.s<720)w.push('после ночной смены');
+      if(isWork(d)&&e.e>1130)w.push('смена в 20:00');
+      e.warn=w.join(', ');out.push(e)}});
+    if(r_off(d)){const i=offIdx(d);if(i>=0&&i%3!==0)out.push({id:'g-'+k,kind:'gym',s:1080,e:1140,title:'Тренировка дома',place:'',sub:''})}
+    if(isWork(add(d,-1))&&!out.some(x=>x.kind==='study'&&x.s<900))out.push({id:'z-'+k,kind:'sleep',s:540,e:900,title:'Сон после смены',place:'',sub:''});
+  }
+  if(isWork(d))out.push({id:'w1-'+k,kind:'work',s:1200,e:1440,title:'Смена',place:'',sub:'до 8:00'});
+  if(isWork(add(d,-1)))out.push({id:'w0-'+k,kind:'work',s:0,e:480,title:'Смена (окончание)',place:'',sub:''});
+  S.custom.filter(c=>c.date===k).forEach(c=>out.push(c));
+  return out.filter(x=>!S.hidden.includes(x.id)).sort((a,b)=>a.s-b.s||a.e-b.e);
+}
+function r_off(d){return !isWork(d)}
+function offIdx(d){const df=diff(d,WK),x=((df%4)+4)%4;return Math.floor(df/4)*2+(x-2)}
+const today=mk(...(n=>[n.getFullYear(),n.getMonth(),n.getDate()])(new Date()));
+let sel=today,exp=true;
+const addM=(d,n)=>{const t=mk(d.getFullYear(),d.getMonth()+n,1),dim=mk(t.getFullYear(),t.getMonth()+1,0).getDate();return mk(t.getFullYear(),t.getMonth(),Math.min(d.getDate(),dim))};
+function render(){
+  $('#mon').innerHTML=MT[sel.getMonth()]+'<span>'+sel.getFullYear()+'</span>';
+  const f=mk(sel.getFullYear(),sel.getMonth(),1),st=add(f,-((f.getDay()+6)%7)),sk=key(sel);
+  const sw=Math.floor(diff(sel,st)/7);
+  let h='';
+  for(let r=0;r<6;r++){
+    const d0=add(st,r*7);if(r===5&&d0.getMonth()!==sel.getMonth())break;
+    h+='<div class="r'+(!exp&&r!==sw?' h':'')+'">';
+    for(let i=0;i<7;i++){const d=add(d0,i),k=key(d);
+      const dots=events(d).filter(e=>e.kind!=='sleep').slice(0,3).map(e=>'<i style="--k:var('+KIND[e.kind]+')"></i>').join('');
+      h+='<button class="c'+(d.getMonth()!==sel.getMonth()?' o':'')+(k===key(today)?' t':'')+(k===sk?' s':'')+'" data-d="'+k+'"><span class="n">'+d.getDate()+'</span><span class="dots">'+dots+'</span></button>'}
+    h+='</div>'}
+  $('#cal').innerHTML=h;
+  const ev=events(sel),wd=(sel.getDay()+6)%7;
+  $('#dt').textContent=(sk===key(today)?'Сегодня, ':DF[wd]+', ')+sel.getDate()+' '+MN[sel.getMonth()];
+  $('#info').textContent=sel>=D0&&sel<=END?(Math.floor(diff(sel,D0)/7)%2===0?'Числитель':'Знаменатель'):'';
+  let n='';
+  if(sk===key(today)){const nw=new Date(),m=nw.getHours()*60+nw.getMinutes();
+    const c=ev.filter(e=>e.kind!=='sleep'&&e.s<=m&&m<e.e)[0],x=ev.filter(e=>e.s>m)[0],p=[];
+    if(c)p.push('Сейчас: '+esc(c.title)+' до '+hm(c.e));
+    if(x)p.push('дальше: '+esc(x.title)+' в '+hm(x.s));
+    n=p.join(' · ')}
+  $('#now').innerHTML=n;
+  $('#list').innerHTML=ev.length?ev.map(e=>'<button class="ev" style="--k:var('+KIND[e.kind]+')" data-e="'+esc(e.id)+'"><div class="tt">'+hm(e.s)+'<small>'+hm(e.e===1440?0:e.e)+'</small></div><div class="bar"></div><div><strong>'+esc(e.title)+'</strong><span>'+esc([e.sub,e.place].filter(Boolean).join(' · ')||KN[e.kind])+'</span>'+(e.warn?'<em>'+esc(e.warn)+'</em>':'')+'</div></button>').join(''):'<div class="empty">Нет событий</div>';
+}
+let cur=null;
+function openSheet(e){
+  cur=e;$('#ov').hidden=false;$('#sh-t').textContent=e?'Изменить':'Новое событие';
+  $('#f-t').value=e?e.title:'';$('#f-d').value=e?(e.date||key(sel)):key(sel);
+  $('#f-s').value=e?hm(e.s):'18:00';$('#f-e').value=e?hm(e.e===1440?1439:e.e):'19:00';
+  $('#f-k').value=e?e.kind:'own';$('#f-p').value=e?e.place:'';
+  $('#f-del').style.visibility=e?'visible':'hidden';
+}
+const close=()=>{$('#ov').hidden=true};
+const drop=()=>{if(cur.id[0]==='c')S.custom=S.custom.filter(c=>c.id!==cur.id);else S.hidden.push(cur.id)};
+$('#add').onclick=()=>openSheet(null);
+$('#f-x').onclick=close;
+$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+$('#f-del').onclick=()=>{drop();save();close();render()};
+$('#f-ok').onclick=()=>{
+  const t=$('#f-t').value.trim();if(!t){$('#f-t').focus();return}
+  const it={id:'c'+Date.now(),date:$('#f-d').value||key(sel),s:tm($('#f-s').value||'00:00'),e:tm($('#f-e').value||'00:00'),title:t,kind:$('#f-k').value,place:$('#f-p').value.trim(),sub:''};
+  if(it.e<=it.s)it.e=Math.min(it.s+60,1440);
+  if(cur)drop();
+  S.custom.push(it);save();sel=parse(it.date);close();render()};
+$('#tod').onclick=()=>{sel=today;render()};
+$('#grab').onclick=()=>{exp=!exp;render()};
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-d],[data-e]');if(!b)return;
+  if(b.dataset.d){sel=parse(b.dataset.d);render()}
+  else{const f=events(sel).filter(x=>x.id===b.dataset.e)[0];if(f){f.date=key(sel);openSheet(f)}}});
+let tx=0,ty=0;
+$('#cal').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#cal').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>30){exp=dy>0;render()}
+  else if(Math.abs(dx)>45){sel=exp?addM(sel,dx<0?1:-1):add(sel,dx<0?7:-7);render()}});
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
